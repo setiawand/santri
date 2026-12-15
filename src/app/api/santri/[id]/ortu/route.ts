@@ -25,7 +25,8 @@ async function requireStaffAndSantri(santriId: string) {
 }
 
 /** Buat akun orang tua baru, atau tautkan akun ortu yang sudah ada (email sama, untuk kakak-adik). */
-export async function POST(req: Request, { params }: { params: { id: string } }) {
+export async function POST(req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const ctx = await requireStaffAndSantri(params.id);
   if (ctx.error) return ctx.error;
 
@@ -74,7 +75,8 @@ export async function POST(req: Request, { params }: { params: { id: string } })
 }
 
 /** Reset kata sandi akun orang tua yang tertaut. */
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const ctx = await requireStaffAndSantri(params.id);
   if (ctx.error) return ctx.error;
   if (!ctx.santri.orangtuaUserId) {
@@ -93,7 +95,8 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 }
 
 /** Putuskan tautan akun orang tua dari santri ini (akunnya tetap ada). */
-export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const ctx = await requireStaffAndSantri(params.id);
   if (ctx.error) return ctx.error;
   await db.update(santri).set({ orangtuaUserId: null }).where(eq(santri.id, params.id));

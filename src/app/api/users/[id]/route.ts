@@ -17,7 +17,8 @@ async function countAdmin(): Promise<number> {
   return row?.c ?? 0;
 }
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const session = await requireAdmin();
   if (!session) {
     return NextResponse.json({ error: "Hanya admin yang boleh mengakses" }, { status: 403 });
@@ -94,7 +95,8 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 }
 
-export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const session = await requireAdmin();
   if (!session) {
     return NextResponse.json({ error: "Hanya admin yang boleh mengakses" }, { status: 403 });
