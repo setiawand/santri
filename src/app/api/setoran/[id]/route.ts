@@ -7,7 +7,8 @@ import { canInputSetoran, isOrtu, isOrtuOf, isStaff } from "@/lib/authz";
 
 export const runtime = "nodejs";
 
-export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+export async function PATCH(req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const session = await getSession();
   const b = await req.json();
   const data: Record<string, unknown> = {};
@@ -54,7 +55,8 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   return NextResponse.json({ setoran: updated });
 }
 
-export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const session = await getSession();
   if (!isStaff(session)) {
     return NextResponse.json({ error: "Tidak diizinkan" }, { status: 403 });

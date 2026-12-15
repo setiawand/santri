@@ -13,7 +13,8 @@ function parseTanggal(v: unknown): Date | null {
   return isNaN(d.getTime()) ? null : d;
 }
 
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const session = await getSession();
   if (!(await canViewSantri(session, params.id))) {
     return NextResponse.json({ error: "Santri tidak ditemukan" }, { status: 404 });
@@ -31,7 +32,8 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
   return NextResponse.json({ santri: found });
 }
 
-export async function PUT(req: Request, { params }: { params: { id: string } }) {
+export async function PUT(req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const session = await getSession();
   if (!isAdmin(session)) {
     return NextResponse.json({ error: "Hanya admin yang boleh mengubah data santri" }, { status: 403 });
@@ -71,7 +73,8 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   }
 }
 
-export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const session = await getSession();
   if (!isAdmin(session)) {
     return NextResponse.json({ error: "Hanya admin yang boleh menghapus santri" }, { status: 403 });
